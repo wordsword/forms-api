@@ -1,0 +1,57 @@
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name forms-api.loc;
+
+    root /var/www/html/forms-api/public;
+    index index.php;
+
+    charset utf-8;
+
+    # Allow larger uploads; PHP/queue jobs may be slow.
+    client_max_body_size 64m;
+    fastcgi_read_timeout 120s;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /index.php {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+        internal;
+    }
+
+    # Do not execute any other PHP file.
+    location ~ \.php$ {
+        return 404;
+    }
+
+    # Deny access to dotfiles, except .well-known (e.g. Let's Encrypt).
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+
+    location ~ ^/livewire-[a-f0-9]+/ {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # Cache versioned/static assets.
+    location ~* \.(?:css|js|mjs|map|jpg|jpeg|png|gif|ico|svg|webp|avif|woff2?|ttf|otf|eot)$ {
+        expires 7d;
+        access_log off;
+        try_files $uri =404;
+    }
+
+    location ~* \.(jpg|jpeg|gif|png|webp|svg|woff|woff2|ttf|css|js|ico|xml)$ { 
+        try_files $uri /index.php?$query_string; 
+        access_log off; 
+        log_not_found off; expires 14d; 
+    }
+
+}
