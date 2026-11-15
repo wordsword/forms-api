@@ -15,9 +15,10 @@ return new class extends Migration
             $table->id();
             $table->enum('form_type', ['contact', 'request'])->default('contact');
             $table->string('name');
+            $table->string('surname');
             $table->string('email');
             $table->string('phone')->nullable();
-            $table->text('message');
+            $table->text('message')->nullable();
             $table->timestamps();
         });
     }

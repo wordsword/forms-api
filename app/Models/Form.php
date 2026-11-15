@@ -9,6 +9,7 @@ class Form extends Model
     public $fillable = [
         'form_type',
         'name',
+        'surname',
         'email',
         'phone',
         'message',
@@ -17,5 +18,10 @@ class Form extends Model
     public function attachments()
     {
         return $this->hasMany(FormAttachment::class);
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return trim("{$this->name} {$this->surname}");
     }
 }
